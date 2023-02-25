@@ -14,7 +14,7 @@ docker-compose up
 chmod +x build.alpine.sh           # 构建脚本添加执行权限
 ./build.alpine.sh                  # 构建容器，基于alpine
 # 启动容器
-docker run -it --name sample-chatgpt-on-wechat --env OPEN_AI_API_KEY=sk-YourOpenApiKey zhayujie/chatgpt-on-wechat:1.0.0-alpine        
+docker run -it --name sample-chatgpt-on-wechat --env OPEN_AI_API_KEY=sk-YourOpenApiKey zhayujie/chatgpt-on-wechat       
 ```
 
 ## 使用环境变量和运行时配置修改
@@ -22,31 +22,32 @@ docker run -it --name sample-chatgpt-on-wechat --env OPEN_AI_API_KEY=sk-YourOpen
 1. 直接在Shell中使用`--env`参数覆盖环境变量，实现修改运行参数，参考命令:
 
 ```bash
-docker run -it --name sample-chatgpt-on-wechat --env OPEN_AI_API_KEY=sk-YourOpenApiKey --env CONVERSATION_MAX_TOKENS=1000 zhayujie/chatgpt-on-wechat:1.0.0-alpine        
+docker run -it --name sample-chatgpt-on-wechat --env OPEN_AI_API_KEY=sk-YourOpenApiKey --env CONVERSATION_MAX_TOKENS=1000 zhayujie/chatgpt-on-wechat        
 ```
 
 2. 或者，使用`--env-file=`配合env文件覆盖环境变量，实现修改运行参数，参考命令:
 
 ```bash
-docker run -it --name sample-chatgpt-on-wechat --env-file=.env zhayujie/chatgpt-on-wechat:1.0.0-alpine        
+docker run -it --name sample-chatgpt-on-wechat --env-file=.env zhayujie/chatgpt-on-wechat     
 ```
 
 3. 或者，使用`-v`替换容器中的`config.json`，实现修改运行参数，参考命令:
 
 ```bash
-docker run -it --name sample-chatgpt-on-wechat -v YOUR_PATH_TO_CONFIG:/app/config.json zhayujie/chatgpt-on-wechat:1.0.0-alpine        
+docker run -it --name sample-chatgpt-on-wechat -v YOUR_PATH_TO_CONFIG:/app/config.json zhayujie/chatgpt-on-wechat        
 ```
 
 4. 可用环境变量，可以参考示例[`.env`](https://github.com/zhayujie/chatgpt-on-wechat/blob/master/docker/sample-chatgpt-on-wechat/.env)文件
  ```bash
- OPEN_AI_API_KEY=YOUR API KEY
- SINGLE_CHAT_PREFIX=["BOT", "@BOT"]
- SINGLE_CHAT_REPLY_PREFIX="[BOT] "
- GROUP_CHAT_PREFIX=["@BOT"]
- GROUP_NAME_WHITE_LIST=["CHATGPT测试群", "CHATGPT测试群2"]
- IMAGE_CREATE_PREFIX=["画", "看", "找"]
- CONVERSATION_MAX_TOKENS=1000
- CHARACTER_DESC=你是CHATGPT, 一个由OPENAI训练的大型语言模型, 你旨在回答并解决人们的任何问题，并且可以使用多种语言与人交流。
+OPEN_AI_API_KEY=YOUR API KEY
+WECHATY_PUPPET_SERVICE_TOKEN=WECHATY PUPPET SERVICE TOKEN
+SINGLE_CHAT_PREFIX=["bot", "@bot"]
+SINGLE_CHAT_REPLY_PREFIX="[bot] "
+GROUP_CHAT_PREFIX=["@bot"]
+GROUP_NAME_WHITE_LIST=["ChatGPT测试群", "ChatGPT测试群2"]
+IMAGE_CREATE_PREFIX=["画", "看", "找"]
+CONVERSATION_MAX_TOKENS=1000
+CHARACTER_DESC=你是ChatGPT, 一个由OpenAI训练的大型语言模型, 你旨在回答并解决人们的任何问题，并且可以使用多种语言与人交流。
   ```
 
 ## 开始构建Docker Image
@@ -63,7 +64,7 @@ chmod +x build.alpine.sh           # 构建脚本添加执行权限
 2. 构建Image完成后启动容器，执行以下命令：
 
 ```bash
-docker run -it --name sample-chatgpt-on-wechat zhayujie/chatgpt-on-wechat:1.0.0-alpine        
+docker run -it --name sample-chatgpt-on-wechat zhayujie/chatgpt-on-wechat        
 ```
 
 3. DockerFile源文件
@@ -85,17 +86,18 @@ docker-compose up --build
 >     build:
 >       context: ./
 >       dockerfile: Dockerfile.alpine
->     image: zhayujie/chatgpt-on-wechat:1.0.0-alpine
+>     image: zhayujie/chatgpt-on-wechat
 >     container_name: sample-chatgpt-on-wechat
 >     environment:
 >       OPEN_AI_API_KEY: 'YOUR API KEY'
->       SINGLE_CHAT_PREFIX: '["BOT", "@BOT"]'
->       SINGLE_CHAT_REPLY_PREFIX: '"[BOT] "'
->       GROUP_CHAT_PREFIX: '["@BOT"]'
->       GROUP_NAME_WHITE_LIST: '["CHATGPT测试群", "CHATGPT测试群2"]'
+>       WECHATY_PUPPET_SERVICE_TOKEN: 'WECHATY PUPPET SERVICE TOKEN'
+>       SINGLE_CHAT_PREFIX: '["bot", "@bot"]'
+>       SINGLE_CHAT_REPLY_PREFIX: '"[bot] "'
+>       GROUP_CHAT_PREFIX: '["@bot"]'
+>       GROUP_NAME_WHITE_LIST: '["ChatGPT测试群", "ChatGPT测试群2"]'
 >       IMAGE_CREATE_PREFIX: '["画", "看", "找"]'
 >       CONVERSATION_MAX_TOKENS: 1000
->       CHARACTER_DESC: '你是CHATGPT, 一个由OPENAI训练的大型语言模型, 你旨在回答并解决人们的任何问题，并且可以使用多种语言与人交流。'
+>       CHARACTER_DESC: '你是ChatGPT, 一个由OpenAI训练的大型语言模型, 你旨在回答并解决人们的任何问题，并且可以使用多种语言与人交流。'
 > ```
 
 
@@ -104,9 +106,15 @@ docker-compose up --build
 1. 使用构建参数`--build-arg`设置`CHATGPT_ON_WECHAT_VER`构建参数，可以指定chatgpt-on-wechat的[Tag](https://github.com/zhayujie/chatgpt-on-wechat/tags)版本。
 
 ```bash
-docker build -f Dockerfile.alpine \
-             --build-arg CHATGPT_ON_WECHAT_VER=1.0.0 \
-             -t zhayujie/chatgpt-on-wechat:1.0.0-alpine .
+# 指定使用1.0.2发布的tag
+CHATGPT_ON_WECHAT_TAG=1.0.2
+# 构建debian版本
+docker build -f Dockerfile.debian \
+             --build-arg CHATGPT_ON_WECHAT_VER=$CHATGPT_ON_WECHAT_TAG\
+             -t zhayujie/chatgpt-on-wechat:$CHATGPT_ON_WECHAT_TAG-debian .
+# 更改tag
+docker tag zhayujie/chatgpt-on-wechat:$CHATGPT_ON_WECHAT_TAG-debian \ 
+           zhayujie/chatgpt-on-wechat
 ```
 
 2. 修改 [Dockerfile.alpine](https://github.com/zhayujie/chatgpt-on-wechat/blob/master/docker/Dockerfile.alpine) 或[Dockerfile.debian](https://github.com/zhayujie/chatgpt-on-wechat/blob/master/docker/Dockerfile.debian) 文件里第9行中 API_KEY 的配置，可以在构建时直接将API_KEY构建进Image。
