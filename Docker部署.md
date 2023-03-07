@@ -40,7 +40,7 @@ docker run -it --name sample-chatgpt-on-wechat -v YOUR_PATH_TO_CONFIG:/app/confi
 4. 可用环境变量，可以参考示例[`.env`](https://github.com/zhayujie/chatgpt-on-wechat/blob/master/docker/sample-chatgpt-on-wechat/.env)文件
  ```bash
 OPEN_AI_API_KEY=YOUR API KEY
-WECHATY_PUPPET_SERVICE_TOKEN=WECHATY PUPPET SERVICE TOKEN
+OPEN_AI_PROXY=
 SINGLE_CHAT_PREFIX=["bot", "@bot"]
 SINGLE_CHAT_REPLY_PREFIX="[bot] "
 GROUP_CHAT_PREFIX=["@bot"]
@@ -48,6 +48,7 @@ GROUP_NAME_WHITE_LIST=["ChatGPT测试群", "ChatGPT测试群2"]
 IMAGE_CREATE_PREFIX=["画", "看", "找"]
 CONVERSATION_MAX_TOKENS=1000
 CHARACTER_DESC=你是ChatGPT, 一个由OpenAI训练的大型语言模型, 你旨在回答并解决人们的任何问题，并且可以使用多种语言与人交流。
+EXPIRES_IN_SECONDS=3600
   ```
 
 ## 开始构建Docker Image
@@ -90,7 +91,7 @@ docker-compose up --build
 >     container_name: sample-chatgpt-on-wechat
 >     environment:
 >       OPEN_AI_API_KEY: 'YOUR API KEY'
->       WECHATY_PUPPET_SERVICE_TOKEN: 'WECHATY PUPPET SERVICE TOKEN'
+>       OPEN_AI_PROXY: ''
 >       SINGLE_CHAT_PREFIX: '["bot", "@bot"]'
 >       SINGLE_CHAT_REPLY_PREFIX: '"[bot] "'
 >       GROUP_CHAT_PREFIX: '["@bot"]'
@@ -98,6 +99,7 @@ docker-compose up --build
 >       IMAGE_CREATE_PREFIX: '["画", "看", "找"]'
 >       CONVERSATION_MAX_TOKENS: 1000
 >       CHARACTER_DESC: '你是ChatGPT, 一个由OpenAI训练的大型语言模型, 你旨在回答并解决人们的任何问题，并且可以使用多种语言与人交流。'
+>       EXPIRES_IN_SECONDS: 3600
 > ```
 
 
@@ -107,10 +109,16 @@ docker-compose up --build
 
 ```bash
 # 指定使用1.0.2发布的tag
-CHATGPT_ON_WECHAT_TAG=1.0.2
+CHATGPT_ON_WECHAT_TAG=1.0.4
+
+# 或者从github获取最新的tag
+CHATGPT_ON_WECHAT_TAG=`curl -sL "https://api.github.com/repos/zhayujie/chatgpt-on-wechat/releases/latest" | \
+     grep '"tag_name":' | \
+     sed -E 's/.*"([^"]+)".*/\1/'`
+
 # 构建debian版本
 docker build -f Dockerfile.debian \
-             --build-arg CHATGPT_ON_WECHAT_VER=$CHATGPT_ON_WECHAT_TAG\
+             --build-arg CHATGPT_ON_WECHAT_VER=$CHATGPT_ON_WECHAT_TAG \
              -t zhayujie/chatgpt-on-wechat:$CHATGPT_ON_WECHAT_TAG-debian .
 # 更改tag
 docker tag zhayujie/chatgpt-on-wechat:$CHATGPT_ON_WECHAT_TAG-debian \ 
